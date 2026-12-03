@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}添加样本 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 780px;">
+  <div class="panel-head">
+    <div>
+      <h1>添加样本</h1>
+      <p class="sub">下拉框选项来自数据库中的供体表（ORM 动态加载）。</p>
+    </div>
+  </div>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field {{ 'has-error' if form.donor_id.errors }}">
+      {{ form.donor_id.label }}
+      {{ form.donor_id() }}
+      {% for error in form.donor_id.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      {% if not form.donor_id.choices %}
+        <span class="help">当前没有供体可选，请先新增供体。</span>
+      {% endif %}
+    </div>
+
+    <div class="form-grid">
+      <div class="field {{ 'has-error' if form.sample_type.errors }}">
+        {{ form.sample_type.label }}
+        {{ form.sample_type(placeholder="如 血清") }}
+        {% for error in form.sample_type.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.volume_ml.errors }}">
+        {{ form.volume_ml.label }}
+        {{ form.volume_ml(placeholder="如 2.50") }}
+        {% for error in form.volume_ml.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.collected_on.errors }}">
+        {{ form.collected_on.label }}
+        {{ form.collected_on() }}
+        {% for error in form.collected_on.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.storage_location.errors }}">
+        {{ form.storage_location.label }}
+        {{ form.storage_location(placeholder="如 液氮罐-1-A3") }}
+        {% for error in form.storage_location.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="actions">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-ghost" href="{{ url_for('donor.list_donors') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

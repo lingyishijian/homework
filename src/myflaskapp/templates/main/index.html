@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}数据概览 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel-head">
+  <div>
+    <h1>数据概览</h1>
+    <p class="sub">统计口径：供体数 = <span class="mono">SELECT COUNT(*) FROM donor</span>；
+      样本数 = <span class="mono">SELECT COUNT(*) FROM sample</span>；
+      用户数 = <span class="mono">SELECT COUNT(*) FROM app_user</span>。</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('queries.chart') }}">查看统计图表</a>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <span class="label">供体总数</span>
+    <span class="value">{{ donor_count }}</span>
+    <span class="hint">donor 表记录数</span>
+  </div>
+  <div class="card">
+    <span class="label">样本总数</span>
+    <span class="value">{{ sample_count }}</span>
+    <span class="hint">sample 表记录数</span>
+  </div>
+  <div class="card">
+    <span class="label">系统用户</span>
+    <span class="value">{{ user_count }}</span>
+    <span class="hint">app_user 表记录数</span>
+  </div>
+</div>
+
+<div class="section-title">
+  <h2>疾病类型分布（前 5）</h2>
+  <span>group_by(Donor.disease_type) + count()</span>
+</div>
+{% if top_disease %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>疾病类型</th><th class="num">供体数</th><th>占比</th></tr>
+    </thead>
+    <tbody>
+      {% for disease, cnt in top_disease %}
+      <tr>
+        <td><span class="badge {{ disease|disease_badge }}">{{ disease }}</span></td>
+        <td class="num">{{ cnt }}</td>
+        <td class="muted">
+          {{ '%.1f'|format(cnt / donor_count * 100 if donor_count else 0) }}%
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无数据，请先运行 <span class="mono">flask seed-demo</span> 生成演示数据。</div>
+{% endif %}
+
+<div class="section-title">
+  <h2>最近录入的供体</h2>
+  <span>按 id 倒序取 5 条</span>
+</div>
+{% if latest_donors %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>疾病类型</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for d in latest_donors %}
+      <tr>
+        <td class="mono">{{ d.code }}</td>
+        <td>{{ d.name }}</td>
+        <td>{{ d.gender }}</td>
+        <td class="num">{{ d.age if d.age is not none else '—' }}</td>
+        <td><span class="badge {{ d.disease_type|disease_badge }}">{{ d.disease_type }}</span></td>
+        <td><a href="{{ url_for('donor.detail', donor_id=d.id) }}">详情</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无供体记录。</div>
+{% endif %}
+{% endblock %}

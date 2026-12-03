@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}用户管理 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>用户管理</h1>
+      <p class="sub">仅管理员可见。可调整他人角色、重置他人密码；不能修改自己的角色。</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>ID</th><th>用户名</th><th>角色</th><th>创建时间</th><th>调整角色</th><th>重置密码</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="num">{{ u.id }}</td>
+          <td>
+            {{ u.username }}
+            {% if u.id == current_user.id %}<span class="badge badge-blue">当前账号</span>{% endif %}
+          </td>
+          <td><span class="role role-{{ u.role }}">{{ u.role_label }}</span></td>
+          <td>{{ u.created_at|cn_date }}</td>
+          <td>
+            {% if u.id == current_user.id %}
+              <span class="muted">—</span>
+            {% else %}
+              <form class="inline-form" method="post" action="{{ url_for('auth.change_role', user_id=u.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="role" style="min-width:110px;">
+                  {% for value, label in role_labels.items() %}
+                    <option value="{{ value }}" {{ 'selected' if value == u.role }}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-sm" type="submit">保存</button>
+              </form>
+            {% endif %}
+          </td>
+          <td>
+            <form class="inline-form" method="post" action="{{ url_for('auth.reset_password', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="password" name="password" placeholder="新密码（≥6 位）" style="min-width:150px;">
+              <button class="btn btn-sm btn-secondary" type="submit">重置</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 style="margin-top:0;">角色权限边界</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>角色</th><th>查看</th><th>新增 / 编辑</th><th>删除</th><th>用户管理</th></tr></thead>
+      <tbody>
+        <tr><td>管理员 admin</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>录入员 technician</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+        <tr><td>访客 viewer</td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

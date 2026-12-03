@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}供体列表 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>供体管理</h1>
+      <p class="sub">共 {{ pagination.total }} 条记录，第 {{ pagination.page }} / {{ pagination.pages or 1 }} 页。</p>
+    </div>
+    {% if current_user.can_edit %}
+      <a class="btn" href="{{ url_for('donor.add_donor') }}">新增供体</a>
+    {% endif %}
+  </div>
+
+  <form class="inline-form" method="get" action="{{ url_for('donor.list_donors') }}">
+    <select name="disease_type">
+      <option value="">全部疾病类型</option>
+      {% for item in disease_types %}
+        <option value="{{ item }}" {{ 'selected' if item == disease_type }}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ keyword }}" placeholder="姓名 / 编号关键字">
+    <button class="btn" type="submit">筛选</button>
+    <a class="btn btn-ghost" href="{{ url_for('donor.list_donors') }}">重置</a>
+    <span class="muted">筛选条件会在翻页时保留</span>
+  </form>
+</div>
+
+{% if donors %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>编号</th><th>姓名</th><th>性别</th><th>年龄</th>
+        <th>疾病类型</th><th class="num">样本数</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in donors %}
+      <tr>
+        <td class="mono">{{ d.code }}</td>
+        <td><a href="{{ url_for('donor.detail', donor_id=d.id) }}">{{ d.name }}</a></td>
+        <td>{{ d.gender }}</td>
+        <td class="num">{{ d.age if d.age is not none else '—' }}</td>
+        <td><span class="badge {{ d.disease_type|disease_badge }}">{{ d.disease_type }}</span></td>
+        <td class="num">{{ d.samples|length }}</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('donor.detail', donor_id=d.id) }}">详情</a>
+            {% if current_user.can_edit %}
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('donor.edit_donor', donor_id=d.id) }}">编辑</a>
+            {% endif %}
+            {% if current_user.can_delete %}
+              <form method="post" action="{{ url_for('donor.delete_donor', donor_id=d.id) }}"
+                    onsubmit="return confirm('确定删除供体 {{ d.code }} 及其全部样本吗？');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm" type="submit">删除</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="pagination">
+  {% if pagination.has_prev %}
+    <a href="{{ url_for('donor.list_donors', page=pagination.prev_num, disease_type=disease_type, q=keyword) }}">上一页</a>
+  {% else %}
+    <span class="disabled">上一页</span>
+  {% endif %}
+
+  {% for p in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+    {% if p %}
+      {% if p == pagination.page %}
+        <span class="active">{{ p }}</span>
+      {% else %}
+        <a href="{{ url_for('donor.list_donors', page=p, disease_type=disease_type, q=keyword) }}">{{ p }}</a>
+      {% endif %}
+    {% else %}
+      <span class="muted">…</span>
+    {% endif %}
+  {% endfor %}
+
+  {% if pagination.has_next %}
+    <a href="{{ url_for('donor.list_donors', page=pagination.next_num, disease_type=disease_type, q=keyword) }}">下一页</a>
+  {% else %}
+    <span class="disabled">下一页</span>
+  {% endif %}
+  <span class="page-info">第 {{ pagination.page }} / {{ pagination.pages or 1 }} 页</span>
+</div>
+{% else %}
+<div class="empty">暂无符合条件的供体记录。</div>
+{% endif %}
+{% endblock %}

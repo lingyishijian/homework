@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+
+# 环境变量与含密码的脚本，不要提交（模板见 .env.example）
+.env
+.env.bak
+*.local.bat
+
+# 运行产物
+instance/
+*.log
+
+# 打包产物
+docs/

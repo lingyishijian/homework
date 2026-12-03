@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}500 服务器错误{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="code">500</div>
+  <h1>服务器开小差了</h1>
+  <p>请稍后重试。生产环境不会显示堆栈信息，详细错误请看服务器日志。</p>
+  <div class="actions" style="justify-content:center;">
+    <a class="btn" href="{{ url_for('main.index') }}">返回首页</a>
+  </div>
+</div>
+{% endblock %}

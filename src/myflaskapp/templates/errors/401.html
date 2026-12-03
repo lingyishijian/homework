@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}401 未登录{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="code">401</div>
+  <h1>请先登录</h1>
+  <p>该页面需要登录后才能访问。</p>
+  <div class="actions" style="justify-content:center;">
+    <a class="btn" href="{{ url_for('auth.login', next=request.path) }}">去登录</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.index') }}">返回首页</a>
+  </div>
+</div>
+{% endblock %}

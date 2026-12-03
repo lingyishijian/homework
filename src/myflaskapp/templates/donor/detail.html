@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ donor.code }} 详情 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>{{ donor.name }} <span class="badge {{ donor.disease_type|disease_badge }}">{{ donor.disease_type }}</span></h1>
+      <p class="sub">供体编号 <span class="mono">{{ donor.code }}</span> · 录入时间 {{ donor.created_at|cn_date }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="{{ url_for('donor.list_donors') }}">返回列表</a>
+      {% if current_user.can_edit %}
+        <a class="btn btn-ghost" href="{{ url_for('donor.edit_donor', donor_id=donor.id) }}">编辑</a>
+        <a class="btn" href="{{ url_for('sample.add_sample', donor_id=donor.id) }}">添加样本</a>
+      {% endif %}
+      {% if current_user.can_delete %}
+        <form method="post" action="{{ url_for('donor.delete_donor', donor_id=donor.id) }}"
+              onsubmit="return confirm('确定删除该供体及其全部样本吗？');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger" type="submit">删除供体</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field"><label>性别</label><div>{{ donor.gender }}</div></div>
+    <div class="field"><label>年龄</label><div>{{ donor.age if donor.age is not none else '—' }}</div></div>
+    <div class="field"><label>样本数量</label><div>{{ sample_count }}</div></div>
+  </div>
+</div>
+
+<div class="section-title">
+  <h2>关联样本</h2>
+  <span>供体 → 样本 一对多</span>
+</div>
+
+{% if donor.samples %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>#</th><th>样本类型</th><th class="num">体积(mL)</th><th>采集日期</th><th>存放位置</th>
+        {% if current_user.can_delete %}<th>操作</th>{% endif %}</tr>
+    </thead>
+    <tbody>
+      {% for s in donor.samples %}
+      <tr>
+        <td class="num">{{ s.id }}</td>
+        <td>{{ s.sample_type }}</td>
+        <td class="num">{{ s.volume_ml if s.volume_ml is not none else '—' }}</td>
+        <td>{{ s.collected_on|cn_date or '—' }}</td>
+        <td class="mono">{{ s.storage_location or '—' }}</td>
+        {% if current_user.can_delete %}
+        <td>
+          <form method="post" action="{{ url_for('sample.delete_sample', sample_id=s.id) }}"
+                onsubmit="return confirm('确定删除该样本吗？');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger btn-sm" type="submit">删除</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">该供体暂无样本记录{% if current_user.can_edit %}，可点击右上角“添加样本”。{% endif %}</div>
+{% endif %}
+{% endblock %}

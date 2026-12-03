@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}个人信息 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 620px;">
+  <h1>个人信息</h1>
+  <div class="form-grid">
+    <div class="field"><label>用户名</label><div>{{ current_user.username }}</div></div>
+    <div class="field"><label>角色</label><div>{{ current_user.role_label }}</div></div>
+    <div class="field"><label>创建时间</label><div>{{ current_user.created_at|cn_date }}</div></div>
+  </div>
+  <p class="sub">密码以哈希形式存储（werkzeug.security），数据库中看不到明文。</p>
+</div>
+{% endblock %}

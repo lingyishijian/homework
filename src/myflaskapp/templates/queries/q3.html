@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}查询三：分组统计查询{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>查询三 · 分组统计查询</h1>
+      <p class="sub">ORM：<span class="mono">select(Donor.disease_type, func.count(Sample.id)).group_by(...).order_by(count desc)</span></p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('queries.q3_export') }}">导出 CSV</a>
+  </div>
+  <p class="sub">统计每种疾病类型下的样本数量与供体数量，按样本数从多到少排序。</p>
+</div>
+
+<div class="section-title">
+  <h2>结果</h2>
+  <span>共 {{ rows|length }} 个分组</span>
+</div>
+
+{% if rows %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>#</th><th>疾病类型</th><th class="num">样本数</th><th class="num">供体数</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td><span class="badge {{ r.disease_type|disease_badge }}">{{ r.disease_type }}</span></td>
+        <td class="num">{{ r.sample_count }}</td>
+        <td class="num">{{ r.donor_count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无符合条件的数据</div>
+{% endif %}
+{% endblock %}

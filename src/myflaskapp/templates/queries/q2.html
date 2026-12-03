@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}查询二：多表连接查询{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>查询二 · 多表连接查询</h1>
+      <p class="sub">ORM：<span class="mono">select(...).join(Donor, Sample.donor_id == Donor.id)</span>
+        或 <span class="mono">.join(..., isouter=True)</span></p>
+    </div>
+    <a class="btn btn-ghost"
+       href="{{ url_for('queries.q2_export', sample_type=sample_type, join_type=join_type) }}">导出 CSV</a>
+  </div>
+
+  <form class="inline-form" method="get" action="{{ url_for('queries.q2') }}">
+    <select name="sample_type">
+      <option value="">全部样本类型</option>
+      {% for item in sample_types %}
+        <option value="{{ item }}" {{ 'selected' if item == sample_type }}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <select name="join_type">
+      <option value="inner" {{ 'selected' if join_type == 'inner' }}>内连接（只保留有样本的供体）</option>
+      <option value="outer" {{ 'selected' if join_type == 'outer' }}>外连接（保留无样本的供体）</option>
+    </select>
+    <button class="btn" type="submit">查询</button>
+    <a class="btn btn-ghost" href="{{ url_for('queries.q2') }}">重置</a>
+  </form>
+  <p class="sub" style="margin-top:10px;">
+    当前：{{ '外连接' if join_type == 'outer' else '内连接' }}，
+    样本类型：{{ sample_type or '全部' }}。
+    {% if join_type == 'outer' %}外连接会把没有样本的供体也列出来，样本字段显示为“—”。{% endif %}
+  </p>
+</div>
+
+<div class="section-title">
+  <h2>结果</h2>
+  <span>共 {{ rows|length }} 行</span>
+</div>
+
+{% if rows %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>供体编号</th><th>姓名</th><th>疾病类型</th><th>样本类型</th>
+        <th class="num">体积(mL)</th><th>采集日期</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="mono">{{ r.code }}</td>
+        <td>{{ r.name }}</td>
+        <td><span class="badge {{ r.disease_type|disease_badge }}">{{ r.disease_type }}</span></td>
+        <td>{{ r.sample_type or '—' }}</td>
+        <td class="num">{{ r.volume_ml if r.volume_ml is not none else '—' }}</td>
+        <td>{{ r.collected_on|cn_date or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无符合条件的数据</div>
+{% endif %}
+{% endblock %}

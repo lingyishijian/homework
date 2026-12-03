@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}查询五：嵌套查询{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>查询五 · 嵌套查询</h1>
+      <p class="sub">ORM：<span class="mono">select(Donor).where(Donor.id.in_(select(Donor.id).where(...)), Donor.id != 目标)</span></p>
+    </div>
+  </div>
+
+  <form class="inline-form" method="get" action="{{ url_for('queries.q5') }}">
+    <label for="code">参照供体</label>
+    <select id="code" name="code">
+      <option value="">请选择供体编号</option>
+      {% for c in codes %}
+        <option value="{{ c }}" {{ 'selected' if c == code }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">查询同病种的其他供体</button>
+  </form>
+  <p class="sub" style="margin-top:10px;">
+    子查询先取出与参照供体同疾病类型的全部供体 id，外层再用 IN 过滤掉参照供体本人。
+  </p>
+</div>
+
+{% if code and not target %}
+  <div class="empty">未找到编号为 {{ code }} 的供体。</div>
+{% elif target %}
+  <div class="panel">
+    <p class="sub" style="margin:0;">
+      参照供体：<strong>{{ target.code }} - {{ target.name }}</strong>
+      ，疾病类型 <span class="badge {{ target.disease_type|disease_badge }}">{{ target.disease_type }}</span>
+      ；以下为同疾病类型的其他供体，共 {{ rows|length }} 位。
+    </p>
+  </div>
+{% endif %}
+
+{% if target %}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>疾病类型</th></tr></thead>
+      <tbody>
+        {% for d in rows %}
+        <tr>
+          <td class="mono">{{ d.code }}</td>
+          <td><a href="{{ url_for('donor.detail', donor_id=d.id) }}">{{ d.name }}</a></td>
+          <td>{{ d.gender }}</td>
+          <td class="num">{{ d.age if d.age is not none else '—' }}</td>
+          <td><span class="badge {{ d.disease_type|disease_badge }}">{{ d.disease_type }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty">暂无符合条件的数据</div>
+  {% endif %}
+{% elif not code %}
+  <div class="empty">请选择一位参照供体后查询。</div>
+{% endif %}
+{% endblock %}

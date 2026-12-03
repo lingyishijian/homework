@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增供体' if mode == 'add' else '编辑供体' }} · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 820px;">
+  <div class="panel-head">
+    <div>
+      <h1>{{ '新增供体' if mode == 'add' else '编辑供体' }}</h1>
+      <p class="sub">必填项：供体编号、姓名、疾病类型；供体编号全局唯一。</p>
+    </div>
+  </div>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="form-grid">
+      <div class="field {{ 'has-error' if form.code.errors }}">
+        {{ form.code.label }}
+        {{ form.code(placeholder="如 D013") }}
+        {% for error in form.code.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.name.errors }}">
+        {{ form.name.label }}
+        {{ form.name(placeholder="受试者姓名") }}
+        {% for error in form.name.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.gender.errors }}">
+        {{ form.gender.label }}
+        {{ form.gender() }}
+        {% for error in form.gender.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.age.errors }}">
+        {{ form.age.label }}
+        {{ form.age(placeholder="0~120，可留空") }}
+        {% for error in form.age.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.disease_type.errors }}">
+        {{ form.disease_type.label }}
+        {{ form.disease_type(placeholder="如 2型糖尿病") }}
+        {% for error in form.disease_type.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top: 8px;">
+      {{ form.submit(class="btn") }}
+      <a class="btn btn-ghost"
+         href="{{ url_for('donor.detail', donor_id=donor.id) if donor else url_for('donor.list_donors') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

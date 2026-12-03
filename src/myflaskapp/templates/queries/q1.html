@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}查询一：单表条件查询{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>查询一 · 单表条件查询</h1>
+      <p class="sub">ORM：<span class="mono">select(Donor).where(Donor.disease_type == 值, Donor.gender == 值)</span></p>
+    </div>
+    <a class="btn btn-ghost"
+       href="{{ url_for('queries.q1_export', disease_type=disease_type, gender=gender) }}">导出 CSV</a>
+  </div>
+
+  <form class="inline-form" method="get" action="{{ url_for('queries.q1') }}">
+    <select name="disease_type">
+      <option value="">全部疾病类型</option>
+      {% for item in disease_types %}
+        <option value="{{ item }}" {{ 'selected' if item == disease_type }}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <select name="gender">
+      <option value="">全部性别</option>
+      {% for g in ['男', '女', '未知'] %}
+        <option value="{{ g }}" {{ 'selected' if g == gender }}>{{ g }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">查询</button>
+    <a class="btn btn-ghost" href="{{ url_for('queries.q1') }}">清空条件</a>
+  </form>
+</div>
+
+<div class="section-title">
+  <h2>结果</h2>
+  <span>共 {{ rows|length }} 条</span>
+</div>
+
+{% if rows %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>疾病类型</th><th class="num">样本数</th></tr>
+    </thead>
+    <tbody>
+      {% for d in rows %}
+      <tr>
+        <td class="mono">{{ d.code }}</td>
+        <td><a href="{{ url_for('donor.detail', donor_id=d.id) }}">{{ d.name }}</a></td>
+        <td>{{ d.gender }}</td>
+        <td class="num">{{ d.age if d.age is not none else '—' }}</td>
+        <td><span class="badge {{ d.disease_type|disease_badge }}">{{ d.disease_type }}</span></td>
+        <td class="num">{{ d.samples|length }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">暂无符合条件的数据</div>
+{% endif %}
+{% endblock %}

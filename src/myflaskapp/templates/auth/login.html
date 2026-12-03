@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}登录 · 生物样本库管理系统{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="panel">
+    <h1 style="font-size:20px;">登录</h1>
+    <p class="sub">请使用系统分配的账号登录。默认账号见项目 README。</p>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="field {{ 'has-error' if form.username.errors }}">
+        {{ form.username.label }}
+        {{ form.username(autocomplete="username", placeholder="用户名") }}
+        {% for error in form.username.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field {{ 'has-error' if form.password.errors }}">
+        {{ form.password.label }}
+        {{ form.password(autocomplete="current-password", placeholder="密码") }}
+        {% for error in form.password.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label>{{ form.remember() }} {{ form.remember.label.text }}</label>
+      </div>
+
+      <div class="actions">
+        {{ form.submit(class="btn") }}
+        <a class="btn btn-ghost" href="{{ url_for('main.index') }}">返回首页</a>
+      </div>
+    </form>
+
+    <p class="sub" style="margin-top:18px;">
+      实验用默认账号：admin / admin123（管理员）、technician / tech123（录入员）、viewer / viewer123（访客）。
+      首次登录后请在用户管理页或数据库中修改密码。
+    </p>
+  </div>
+</div>
+{% endblock %}

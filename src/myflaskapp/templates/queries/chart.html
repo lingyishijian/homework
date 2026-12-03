@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}统计图表{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>统计图表 · 疾病类型样本数</h1>
+      <p class="sub">后端 ORM 分组统计 → 模板 <span class="mono">tojson</span> 传数据 → Chart.js 渲染柱状图。</p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('queries.q3') }}">查看数据表</a>
+  </div>
+
+  {% if labels %}
+    <div class="chart-box">
+      <canvas id="diseaseChart"></canvas>
+    </div>
+  {% else %}
+    <div class="chart-empty">暂无数据，无法生成图表</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const labels = {{ labels|tojson }};
+  const values = {{ values|tojson }};
+  const ctx = document.getElementById('diseaseChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '样本数量',
+        data: values,
+        backgroundColor: 'rgba(29, 111, 184, 0.75)',
+        borderColor: 'rgba(29, 111, 184, 1)',
+        borderWidth: 1,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
