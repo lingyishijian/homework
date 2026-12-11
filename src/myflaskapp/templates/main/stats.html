@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}数据看板 · 生物样本库管理系统{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('main.index') }}">首页</a><span class="sep">/</span><span>数据看板</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="panel-head">
+  <div>
+    <h1>数据看板</h1>
+    <p class="sub">四张图都由后端 ORM 分组统计得出，数据和查询页完全一致；图表用 Chart.js 渲染。</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('queries.q3') }}">看对应数据表</a>
+    <a class="btn" href="{{ url_for('queries.q1') }}">去查询页</a>
+  </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:18px">
+  <div class="kpi">
+    <div class="kpi-label">供体 / 样本</div>
+    <div class="kpi-value">{{ donor_count }} <small>/ {{ sample_count }}</small></div>
+    <div class="kpi-sub">人均 {{ samples_per_donor }} 份样本</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">平均年龄</div>
+    <div class="kpi-value">{{ avg_age }}<small>岁</small></div>
+    <div class="kpi-sub">已填年龄供体的平均值</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">年龄完整率</div>
+    <div class="kpi-value">{{ complete_rate }}<small>%</small></div>
+    <div class="kpi-sub">有年龄记录的比例</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">有样本的供体</div>
+    <div class="kpi-value">{{ donors_with_samples }}<small>位</small></div>
+    <div class="kpi-sub">参与过样本采集的供体</div>
+  </div>
+</div>
+
+{% if disease_labels %}
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3>各疾病类型的样本数</h3>
+    <p class="sub">group_by(Donor.disease_type) + count(Sample.id)</p>
+    <div class="chart-box"><canvas id="chartDisease"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h3>样本类型占比</h3>
+    <p class="sub">group_by(Sample.sample_type)</p>
+    <div class="chart-box"><canvas id="chartType"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h3>供体年龄分布</h3>
+    <p class="sub">按 10 岁一档分桶统计</p>
+    <div class="chart-box"><canvas id="chartAge"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h3>样本采集月份趋势</h3>
+    <p class="sub">按 collected_on 的年月归并</p>
+    <div class="chart-box"><canvas id="chartMonth"></canvas></div>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <h3>暂无可统计的数据</h3>
+  <p>先录入供体与样本，图表会自动出现。</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if disease_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const diseaseLabels = {{ disease_labels|tojson }};
+  const diseaseValues = {{ disease_values|tojson }};
+  const typeLabels = {{ type_labels|tojson }};
+  const typeValues = {{ type_values|tojson }};
+  const ageLabels = {{ age_labels|tojson }};
+  const ageValues = {{ age_values|tojson }};
+  const monthLabels = {{ month_labels|tojson }};
+  const monthValues = {{ month_values|tojson }};
+
+  const PALETTE = ['#2563eb', '#7c3aed', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#14b8a6', '#a855f7'];
+
+  function themeColors() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return {
+      text: dark ? '#e8eefb' : '#16233a',
+      grid: dark ? 'rgba(148,163,184,.18)' : 'rgba(148,163,184,.28)'
+    };
+  }
+
+  const charts = [];
+
+  function buildCharts() {
+    const c = themeColors();
+    Chart.defaults.color = c.text;
+    Chart.defaults.font.family = '"Microsoft YaHei", sans-serif';
+    charts.forEach(ch => ch.destroy());
+    charts.length = 0;
+
+    charts.push(new Chart(document.getElementById('chartDisease'), {
+      type: 'bar',
+      data: {
+        labels: diseaseLabels,
+        datasets: [{ label: '样本数', data: diseaseValues, backgroundColor: PALETTE[0], borderRadius: 8, maxBarThickness: 46 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: c.grid } }
+        }
+      }
+    }));
+
+    charts.push(new Chart(document.getElementById('chartType'), {
+      type: 'doughnut',
+      data: {
+        labels: typeLabels,
+        datasets: [{ data: typeValues, backgroundColor: PALETTE, borderWidth: 0, hoverOffset: 8 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '62%',
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14 } } }
+      }
+    }));
+
+    charts.push(new Chart(document.getElementById('chartAge'), {
+      type: 'bar',
+      data: {
+        labels: ageLabels,
+        datasets: [{ label: '供体数', data: ageValues, backgroundColor: PALETTE[1], borderRadius: 8, maxBarThickness: 42 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: c.grid } }
+        }
+      }
+    }));
+
+    charts.push(new Chart(document.getElementById('chartMonth'), {
+      type: 'line',
+      data: {
+        labels: monthLabels,
+        datasets: [{
+          label: '样本数', data: monthValues, borderColor: PALETTE[2],
+          backgroundColor: 'rgba(14,165,233,.18)', fill: true, tension: .35,
+          pointRadius: 4, pointBackgroundColor: PALETTE[2], borderWidth: 2.5
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: c.grid } }
+        }
+      }
+    }));
+  }
+
+  buildCharts();
+  document.addEventListener('themechange', buildCharts);
+</script>
+{% endif %}
+{% endblock %}

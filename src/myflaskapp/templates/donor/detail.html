@@ -1,11 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ donor.code }} 详情 · 生物样本库管理系统{% endblock %}
 
+{% block breadcrumb %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('main.index') }}">首页</a><span class="sep">/</span>
+  <a href="{{ url_for('donor.list_donors') }}">供体管理</a><span class="sep">/</span>
+  <span>{{ donor.code }}</span>
+</nav>
+{% endblock %}
+
 {% block content %}
 <div class="panel">
   <div class="panel-head">
     <div>
-      <h1>{{ donor.name }} <span class="badge {{ donor.disease_type|disease_badge }}">{{ donor.disease_type }}</span></h1>
+      <h1>{{ donor.name }}
+        <span class="badge {{ donor.disease_type|disease_badge }}">{{ donor.disease_type }}</span>
+      </h1>
       <p class="sub">供体编号 <span class="mono">{{ donor.code }}</span> · 录入时间 {{ donor.created_at|cn_date }}</p>
     </div>
     <div class="actions">
@@ -24,19 +34,61 @@
     </div>
   </div>
 
-  <div class="form-grid">
-    <div class="field"><label>性别</label><div>{{ donor.gender }}</div></div>
-    <div class="field"><label>年龄</label><div>{{ donor.age if donor.age is not none else '—' }}</div></div>
-    <div class="field"><label>样本数量</label><div>{{ sample_count }}</div></div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">性别</div>
+      <div class="kpi-value" style="font-size:26px">{{ donor.gender }}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">年龄</div>
+      <div class="kpi-value" style="font-size:26px">{{ donor.age if donor.age is not none else '—' }}</div>
+      {% if donor.age is none %}<div class="kpi-sub" style="color:var(--warn)">资料缺失，建议补齐</div>{% endif %}
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">样本数量</div>
+      <div class="kpi-value" style="font-size:26px">{{ sample_count }}<small>份</small></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">首次采集</div>
+      <div class="kpi-value" style="font-size:20px">
+        {% set dates = donor.samples | map(attribute='collected_on') | select('string') | list %}
+        {{ (donor.samples | selectattr('collected_on') | map(attribute='collected_on') | list | min) | cn_date or '—' }}
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="section-title">
-  <h2>关联样本</h2>
-  <span>供体 → 样本 一对多</span>
+  <h2>样本采集时间线</h2>
+  <span>供体 → 样本 一对多，按采集日期排列</span>
 </div>
 
 {% if donor.samples %}
+<div class="panel">
+  <div class="timeline">
+    {% for s in donor.samples | sort(attribute='collected_on') %}
+    <div class="tl-item">
+      <div class="tl-head">
+        <span class="tl-title">{{ s.sample_type }}</span>
+        <span class="badge badge-blue">#{{ s.id }}</span>
+        <span class="tl-meta">{{ s.collected_on|cn_date or '采集日期未记录' }}</span>
+      </div>
+      <div class="tl-body">
+        <span class="badge badge-gray">体积 {{ s.volume_ml if s.volume_ml is not none else '—' }} mL</span>
+        <span class="badge badge-gray">存放 {{ s.storage_location or '未登记' }}</span>
+        {% if current_user.can_delete %}
+          <form method="post" action="{{ url_for('sample.delete_sample', sample_id=s.id) }}"
+                onsubmit="return confirm('确定删除该样本吗？');" style="margin:0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger btn-sm" type="submit">删除</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
 <div class="table-wrap">
   <table class="table">
     <thead>
@@ -66,6 +118,9 @@
   </table>
 </div>
 {% else %}
-<div class="empty">该供体暂无样本记录{% if current_user.can_edit %}，可点击右上角“添加样本”。{% endif %}</div>
+<div class="empty">
+  <h3>该供体暂无样本</h3>
+  <p>{% if current_user.can_edit %}点击右上角“添加样本”为该供体登记第一份样本。{% else %}录入员可以为该供体添加样本。{% endif %}</p>
+</div>
 {% endif %}
 {% endblock %}

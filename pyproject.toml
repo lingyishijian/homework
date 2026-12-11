@@ -29,4 +29,5 @@ default = true
 [dependency-groups]
 dev = [
     "playwright>=1.65.2",
+    "pymupdf>=2.2",
 ]

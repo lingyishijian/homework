@@ -2,40 +2,58 @@
 {% block title %}登录 · 生物样本库管理系统{% endblock %}
 
 {% block content %}
-<div class="login-wrap">
-  <div class="panel">
-    <h1 style="font-size:20px;">登录</h1>
-    <p class="sub">请使用系统分配的账号登录。默认账号见项目 README。</p>
+<div class="login-shell">
+  <div class="login-brand">
+    <h1>生物样本库<br>管理系统</h1>
+    <p>面向科研场景的供体与样本管理平台：供体建档、样本入库、多维查询统计、角色权限控制，
+       全部基于 Flask + SQLAlchemy ORM 实现。</p>
+    <ul>
+      <li><span>✓</span> 供体与样本一对多管理，支持级联删除</li>
+      <li><span>✓</span> 五类 ORM 查询与 CSV 导出、可视化看板</li>
+      <li><span>✓</span> 管理员 / 录入员 / 访客三级权限</li>
+    </ul>
+  </div>
 
-    <form method="post" novalidate>
-      {{ form.hidden_tag() }}
+  <div class="login-form-wrap">
+    <div class="login-card">
+      <h2>欢迎回来</h2>
+      <p class="sub">请使用系统分配的账号登录</p>
 
-      <div class="field {{ 'has-error' if form.username.errors }}">
-        {{ form.username.label }}
-        {{ form.username(autocomplete="username", placeholder="用户名") }}
-        {% for error in form.username.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="field {{ 'has-error' if form.username.errors }}">
+          {{ form.username.label }}
+          {{ form.username(autocomplete="username", placeholder="请输入用户名") }}
+          {% for error in form.username.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {{ 'has-error' if form.password.errors }}">
+          {{ form.password.label }}
+          {{ form.password(autocomplete="current-password", placeholder="请输入密码") }}
+          {% for error in form.password.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field">
+          <label>{{ form.remember() }} {{ form.remember.label.text }}</label>
+        </div>
+
+        <div class="actions" style="margin-top:4px">
+          {{ form.submit(class="btn", style="flex:1;justify-content:center") }}
+        </div>
+      </form>
+
+      <div class="login-hint">
+        实验账号：<code>admin / admin123</code>（管理员）、<code>technician / tech123</code>（录入员）、
+        <code>viewer / viewer123</code>（访客）。首次登录后请修改密码。
       </div>
 
-      <div class="field {{ 'has-error' if form.password.errors }}">
-        {{ form.password.label }}
-        {{ form.password(autocomplete="current-password", placeholder="密码") }}
-        {% for error in form.password.errors %}<span class="error">{{ error }}</span>{% endfor %}
-      </div>
-
-      <div class="field">
-        <label>{{ form.remember() }} {{ form.remember.label.text }}</label>
-      </div>
-
-      <div class="actions">
-        {{ form.submit(class="btn") }}
-        <a class="btn btn-ghost" href="{{ url_for('main.index') }}">返回首页</a>
-      </div>
-    </form>
-
-    <p class="sub" style="margin-top:18px;">
-      实验用默认账号：admin / admin123（管理员）、technician / tech123（录入员）、viewer / viewer123（访客）。
-      首次登录后请在用户管理页或数据库中修改密码。
-    </p>
+      <p class="sub" style="margin-top:14px">
+        忘记密码请联系管理员在「用户管理」中重置 · <a href="{{ url_for('main.index') }}">先看看首页</a>
+      </p>
+    </div>
   </div>
 </div>
 {% endblock %}
+
+{% block scripts %}{% endblock %}

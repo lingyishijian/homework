@@ -44,6 +44,15 @@ def list_donors():
     if keyword:
         like = f"%{keyword}%"
         stmt = stmt.where(db.or_(Donor.name.ilike(like), Donor.code.ilike(like)))
+
+    # 数据质量筛选：缺年龄 / 还没有样本（首页的数据质量卡片会带这两个参数进来）
+    missing = (request.args.get("missing") or "").strip()
+    nosample = request.args.get("nosample") == "1"
+    if missing == "age":
+        stmt = stmt.where(Donor.age.is_(None))
+    if nosample:
+        stmt = stmt.where(~Donor.samples.any())
+
     stmt = stmt.order_by(Donor.id.desc())
 
     page = _page_arg()
@@ -75,6 +84,8 @@ def list_donors():
         disease_types=disease_types,
         disease_type=disease_type,
         keyword=keyword,
+        missing=missing,
+        nosample=nosample,
     )
 
 

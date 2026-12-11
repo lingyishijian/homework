@@ -13,6 +13,8 @@
 | 样本管理 | 为供体添加样本（下拉框动态加载）、删除样本 | 6.2 |
 | 查询统计 | 单表条件 / 多表连接 / 分组统计 / HAVING / 嵌套查询 + 图表 | 6.3 / 6.5 |
 | 数据导出 | 查询结果导出 CSV（UTF-8 BOM + RFC 8187 中文文件名） | 6.4 |
+| 数据看板 | 四张图（疾病分布 / 样本占比 / 年龄分布 / 月度趋势）+ 关键指标 | 6.5（扩展） |
+| 交互增强 | 全局搜索、深色模式、数据质量提示、样本采集时间线、面包屑 | 扩展功能 |
 | 认证授权 | 登录 / 登出 / 会话保持 / 三角色权限 / 用户管理 / 401、403 页 | 实验七 |
 | 部署 | 开发模式、Waitress 生产模式、生产配置、启动脚本 | 实验八 |
 
@@ -35,8 +37,13 @@ E:\flasks\
 ├── tests\smoke_test.py        # 端到端冒烟测试（40 项断言）
 ├── tools\capture_screenshots.py  # Playwright 截取实验报告截图
 ├── tools\package_submission.ps1  # 一键打包提交（排除 .venv 与 .env）
-├── docs\screenshots\          # 运行截图
-├── docs\生物医学数据库实验报告-实验五至八.docx   # 实验报告
+├── tools\build_lab_reports.py    # 按指导书原文生成 4 份实验报告
+├── docs\screenshots\          # 25 张运行截图（含深色模式与数据看板）
+├── docs\实验五-实验报告.docx    # 实验报告（共 4 份，一一对应实验五~八）
+├── docs\实验六-实验报告.docx
+├── docs\实验七-实验报告.docx
+├── docs\实验八-实验报告.docx
+├── docs\检查应对手册-老师现场提问怎么答.docx   # 现场检查问答手册
 ├── db\demo.sqlite3            # 随项目提交的 SQLite 演示库（默认数据库，含演示数据）
 ├── db\class_flsak.sql         # PostgreSQL 实验库备份（结构 + 数据，可还原）
 ├── db\restore_postgres.ps1    # 用上面的备份还原 PostgreSQL 实验库

@@ -2,33 +2,93 @@
 {% block title %}数据概览 · 生物样本库管理系统{% endblock %}
 
 {% block content %}
-<div class="panel-head">
-  <div>
-    <h1>数据概览</h1>
-    <p class="sub">统计口径：供体数 = <span class="mono">SELECT COUNT(*) FROM donor</span>；
-      样本数 = <span class="mono">SELECT COUNT(*) FROM sample</span>；
-      用户数 = <span class="mono">SELECT COUNT(*) FROM app_user</span>。</p>
+<section class="hero">
+  <h1>数据概览</h1>
+  <p>
+    今天是 {{ today.strftime('%Y 年 %m 月 %d 日') }}。当前库存 {{ donor_count }} 位供体、{{ sample_count }} 份样本。
+    统计口径：供体数 = <span class="mono">SELECT COUNT(*) FROM donor</span>，
+    样本数 = <span class="mono">SELECT COUNT(*) FROM sample</span>。
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-light" href="{{ url_for('main.stats') }}">打开数据看板</a>
+    <a class="btn btn-outline" href="{{ url_for('donor.list_donors') }}">浏览供体</a>
+    {% if current_user.is_authenticated and current_user.can_edit %}
+      <a class="btn btn-outline" href="{{ url_for('donor.add_donor') }}">新增供体</a>
+    {% endif %}
   </div>
-  <div class="actions">
-    <a class="btn btn-ghost" href="{{ url_for('queries.chart') }}">查看统计图表</a>
+</section>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.4 3.8-5.4 7.5-5.4s6.6 2 7.5 5.4"/></svg>
+    </div>
+    <div class="kpi-label">供体总数</div>
+    <div class="kpi-value">{{ donor_count }}<small>人</small></div>
+    <div class="kpi-sub">donor 表记录数</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round"><path d="M9 3h6M10 3v5.2L6.4 17A3 3 0 0 0 9.1 21h5.8a3 3 0 0 0 2.7-4L14 8.2V3"/><path d="M7.7 14h8.6"/></svg>
+    </div>
+    <div class="kpi-label">样本总数</div>
+    <div class="kpi-value">{{ sample_count }}<small>份</small></div>
+    <div class="kpi-sub">人均 {{ samples_per_donor }} 份</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round"><path d="M12 21s7-4.6 7-10a7 7 0 1 0-14 0c0 5.4 7 10 7 10Z"/><circle cx="12" cy="11" r="2.6"/></svg>
+    </div>
+    <div class="kpi-label">疾病类型</div>
+    <div class="kpi-value">{{ top_disease|length }}<small>类</small></div>
+    <div class="kpi-sub">前 5 名见下表</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round"><path d="M3 17l5-6 4 3 4-5 5 4"/><path d="M3 21h18"/></svg>
+    </div>
+    <div class="kpi-label">平均年龄</div>
+    <div class="kpi-value">{{ avg_age }}<small>岁</small></div>
+    <div class="kpi-sub">按已填年龄的供体计算</div>
   </div>
 </div>
 
-<div class="cards">
-  <div class="card">
-    <span class="label">供体总数</span>
-    <span class="value">{{ donor_count }}</span>
-    <span class="hint">donor 表记录数</span>
+<div class="section-title">
+  <h2>数据质量提示</h2>
+  <span>点击卡片可直接筛选出这些问题记录</span>
+</div>
+<div class="quality-grid">
+  <div class="quality {{ 'ok' if missing_age == 0 }}">
+    <span class="q-ico">{{ '✓' if missing_age == 0 else '!' }}</span>
+    <div>
+      <b>缺年龄的供体：{{ missing_age }} 位</b>
+      <p>{{ '资料完整。' if missing_age == 0 else '年龄是统计分析的必要字段，建议补齐。' }}</p>
+      {% if missing_age %}<a href="{{ url_for('donor.list_donors', missing='age') }}">查看这些记录 →</a>{% endif %}
+    </div>
   </div>
-  <div class="card">
-    <span class="label">样本总数</span>
-    <span class="value">{{ sample_count }}</span>
-    <span class="hint">sample 表记录数</span>
+
+  <div class="quality {{ 'ok' if no_sample == 0 }}">
+    <span class="q-ico">{{ '✓' if no_sample == 0 else '!' }}</span>
+    <div>
+      <b>还没有样本的供体：{{ no_sample }} 位</b>
+      <p>{{ '每位供体都已有样本。' if no_sample == 0 else '这些供体尚未入库样本，可进入详情添加。' }}</p>
+      {% if no_sample %}<a href="{{ url_for('donor.list_donors', nosample='1') }}">查看这些记录 →</a>{% endif %}
+    </div>
   </div>
-  <div class="card">
-    <span class="label">系统用户</span>
-    <span class="value">{{ user_count }}</span>
-    <span class="hint">app_user 表记录数</span>
+
+  <div class="quality ok">
+    <span class="q-ico">✓</span>
+    <div>
+      <b>必填字段完整率：100%</b>
+      <p>编号、姓名、疾病类型在数据库层都是 NOT NULL，不会出现空值。</p>
+    </div>
   </div>
 </div>
 
@@ -40,15 +100,21 @@
 <div class="table-wrap">
   <table class="table">
     <thead>
-      <tr><th>疾病类型</th><th class="num">供体数</th><th>占比</th></tr>
+      <tr><th>疾病类型</th><th class="num">供体数</th><th style="width:38%">占比</th></tr>
     </thead>
     <tbody>
       {% for disease, cnt in top_disease %}
+      {% set pct = (cnt / donor_count * 100) if donor_count else 0 %}
       <tr>
         <td><span class="badge {{ disease|disease_badge }}">{{ disease }}</span></td>
         <td class="num">{{ cnt }}</td>
-        <td class="muted">
-          {{ '%.1f'|format(cnt / donor_count * 100 if donor_count else 0) }}%
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1;height:7px;border-radius:99px;background:var(--bg-soft);overflow:hidden">
+              <div style="height:100%;width:{{ '%.1f'|format(pct) }}%;background:var(--grad);border-radius:99px"></div>
+            </div>
+            <span class="muted" style="font-size:12.5px;min-width:44px;text-align:right">{{ '%.1f'|format(pct) }}%</span>
+          </div>
         </td>
       </tr>
       {% endfor %}
@@ -56,7 +122,10 @@
   </table>
 </div>
 {% else %}
-<div class="empty">暂无数据，请先运行 <span class="mono">flask seed-demo</span> 生成演示数据。</div>
+<div class="empty">
+  <h3>还没有数据</h3>
+  <p>运行 <span class="mono">flask seed-demo</span> 可以生成一批演示数据。</p>
+</div>
 {% endif %}
 
 <div class="section-title">
@@ -67,23 +136,27 @@
 <div class="table-wrap">
   <table class="table">
     <thead>
-      <tr><th>编号</th><th>姓名</th><th>性别</th><th>年龄</th><th>疾病类型</th><th>操作</th></tr>
+      <tr><th>编号</th><th>姓名</th><th>性别</th><th class="num">年龄</th><th>疾病类型</th><th class="num">样本</th><th>操作</th></tr>
     </thead>
     <tbody>
       {% for d in latest_donors %}
       <tr>
         <td class="mono">{{ d.code }}</td>
-        <td>{{ d.name }}</td>
+        <td><a href="{{ url_for('donor.detail', donor_id=d.id) }}">{{ d.name }}</a></td>
         <td>{{ d.gender }}</td>
         <td class="num">{{ d.age if d.age is not none else '—' }}</td>
         <td><span class="badge {{ d.disease_type|disease_badge }}">{{ d.disease_type }}</span></td>
-        <td><a href="{{ url_for('donor.detail', donor_id=d.id) }}">详情</a></td>
+        <td class="num">{{ d.samples|length }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('donor.detail', donor_id=d.id) }}">详情</a></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 {% else %}
-<div class="empty">暂无供体记录。</div>
+<div class="empty">
+  <h3>暂无供体记录</h3>
+  <p>登录后点击“新增供体”开始录入。</p>
+</div>
 {% endif %}
 {% endblock %}

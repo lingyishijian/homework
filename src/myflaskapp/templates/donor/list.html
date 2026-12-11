@@ -1,30 +1,54 @@
 {% extends "base.html" %}
 {% block title %}供体列表 · 生物样本库管理系统{% endblock %}
 
+{% block breadcrumb %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('main.index') }}">首页</a><span class="sep">/</span><span>供体管理</span>
+</nav>
+{% endblock %}
+
 {% block content %}
 <div class="panel">
   <div class="panel-head">
     <div>
       <h1>供体管理</h1>
-      <p class="sub">共 {{ pagination.total }} 条记录，第 {{ pagination.page }} / {{ pagination.pages or 1 }} 页。</p>
+      <p class="sub">共 {{ pagination.total }} 条记录，第 {{ pagination.page }} / {{ pagination.pages or 1 }} 页；每页 10 条，翻页保留筛选条件。</p>
     </div>
     {% if current_user.can_edit %}
-      <a class="btn" href="{{ url_for('donor.add_donor') }}">新增供体</a>
+      <a class="btn" href="{{ url_for('donor.add_donor') }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        新增供体
+      </a>
     {% endif %}
   </div>
 
   <form class="inline-form" method="get" action="{{ url_for('donor.list_donors') }}">
-    <select name="disease_type">
+    <select name="disease_type" aria-label="疾病类型">
       <option value="">全部疾病类型</option>
       {% for item in disease_types %}
         <option value="{{ item }}" {{ 'selected' if item == disease_type }}>{{ item }}</option>
       {% endfor %}
     </select>
     <input type="search" name="q" value="{{ keyword }}" placeholder="姓名 / 编号关键字">
+    {% if missing %}<input type="hidden" name="missing" value="{{ missing }}">{% endif %}
+    {% if nosample %}<input type="hidden" name="nosample" value="1">{% endif %}
     <button class="btn" type="submit">筛选</button>
     <a class="btn btn-ghost" href="{{ url_for('donor.list_donors') }}">重置</a>
-    <span class="muted">筛选条件会在翻页时保留</span>
   </form>
+
+  <div class="chips">
+    <a class="chip {{ 'active' if not disease_type and not missing and not nosample }}"
+       href="{{ url_for('donor.list_donors', q=keyword) }}">全部</a>
+    {% for item in disease_types[:6] %}
+      <a class="chip {{ 'active' if item == disease_type }}"
+         href="{{ url_for('donor.list_donors', disease_type=item, q=keyword) }}">{{ item }}</a>
+    {% endfor %}
+    <a class="chip {{ 'active' if missing == 'age' }}"
+       href="{{ url_for('donor.list_donors', missing='age') }}">缺年龄</a>
+    <a class="chip {{ 'active' if nosample }}"
+       href="{{ url_for('donor.list_donors', nosample='1') }}">还没有样本</a>
+  </div>
 </div>
 
 {% if donors %}
@@ -32,7 +56,7 @@
   <table class="table">
     <thead>
       <tr>
-        <th>编号</th><th>姓名</th><th>性别</th><th>年龄</th>
+        <th>编号</th><th>姓名</th><th>性别</th><th class="num">年龄</th>
         <th>疾病类型</th><th class="num">样本数</th><th>操作</th>
       </tr>
     </thead>
@@ -68,7 +92,7 @@
 
 <div class="pagination">
   {% if pagination.has_prev %}
-    <a href="{{ url_for('donor.list_donors', page=pagination.prev_num, disease_type=disease_type, q=keyword) }}">上一页</a>
+    <a href="{{ url_for('donor.list_donors', page=pagination.prev_num, disease_type=disease_type, q=keyword, missing=missing, nosample='1' if nosample else '') }}">上一页</a>
   {% else %}
     <span class="disabled">上一页</span>
   {% endif %}
@@ -78,7 +102,7 @@
       {% if p == pagination.page %}
         <span class="active">{{ p }}</span>
       {% else %}
-        <a href="{{ url_for('donor.list_donors', page=p, disease_type=disease_type, q=keyword) }}">{{ p }}</a>
+        <a href="{{ url_for('donor.list_donors', page=p, disease_type=disease_type, q=keyword, missing=missing, nosample='1' if nosample else '') }}">{{ p }}</a>
       {% endif %}
     {% else %}
       <span class="muted">…</span>
@@ -86,13 +110,16 @@
   {% endfor %}
 
   {% if pagination.has_next %}
-    <a href="{{ url_for('donor.list_donors', page=pagination.next_num, disease_type=disease_type, q=keyword) }}">下一页</a>
+    <a href="{{ url_for('donor.list_donors', page=pagination.next_num, disease_type=disease_type, q=keyword, missing=missing, nosample='1' if nosample else '') }}">下一页</a>
   {% else %}
     <span class="disabled">下一页</span>
   {% endif %}
   <span class="page-info">第 {{ pagination.page }} / {{ pagination.pages or 1 }} 页</span>
 </div>
 {% else %}
-<div class="empty">暂无符合条件的供体记录。</div>
+<div class="empty">
+  <h3>没有符合条件的供体</h3>
+  <p>换个筛选条件试试，或者清除筛选后查看全部记录。</p>
+</div>
 {% endif %}
 {% endblock %}
